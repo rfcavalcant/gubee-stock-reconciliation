@@ -159,11 +159,10 @@ mvn test
 
 ### Observação sobre Testcontainers
 
-Os testes de integração usam PostgreSQL real via Testcontainers. Se o Docker não estiver disponível no ambiente, eles serão automaticamente marcados como `skipped`; os testes unitários continuam executando normalmente.
+Os testes de integração usam PostgreSQL real via Testcontainers e exigem Docker ativo.
 
 ## Limitações conhecidas
 
 - `PendingEvent` foi reutilizado para armazenar pendências e inconsistências operacionais, para manter a modelagem pedida sem introduzir outra tabela de auditoria de problemas.
 - A resolução automática de pendência cobre o caso obrigatório `ORDER_CANCELLED` antes de `ORDER_CREATED`; outros fluxos fora de ordem poderiam ganhar uma estratégia mais genérica.
-- A suíte de integração depende de Docker ativo para validar de fato os cenários com Postgres real.
 - Não há autenticação, métricas customizadas nem tracing distribuído porque o foco ficou em consistência do domínio.
