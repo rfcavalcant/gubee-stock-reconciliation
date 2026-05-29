@@ -83,15 +83,15 @@ public class StockEventProcessor {
         if (isLogicalDuplicate(event)) {
             return registerProblem(event, "Duplicate logical ORDER_CANCELLED");
         }
+        if (stockMovementRepository.existsAnyRestorationForOrder(event.accountId(), event.externalOrderId(), event.sku())) {
+            return registerProblem(event, "Stock already restored for this order");
+        }
         if (pendingEventRepository.existsOpenProblemForOrder(event.accountId(), event.sku(), event.externalOrderId())) {
             return registerProblem(event, "Another open problem already exists for this order");
         }
         if (!stockMovementRepository.existsByTypeAndOrder(EventType.ORDER_CREATED, event.accountId(), event.externalOrderId(), event.sku())) {
             savePendingEvent(event, "ORDER_CANCELLED without corresponding ORDER_CREATED", now);
             return ProcessEventResult.pending("Cancellation stored as pending until order creation arrives");
-        }
-        if (stockMovementRepository.existsAnyRestorationForOrder(event.accountId(), event.externalOrderId(), event.sku())) {
-            return registerProblem(event, "Stock already restored for this order");
         }
 
         StockBalance current = currentBalance(event, now);

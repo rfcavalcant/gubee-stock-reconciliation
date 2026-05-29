@@ -1,5 +1,6 @@
 package com.gubee.stockreconciliation.adapter.in.web.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gubee.stockreconciliation.domain.model.EventType;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Min;
@@ -20,6 +21,7 @@ public record EventRequest(
         @NotNull OffsetDateTime occurredAt
 ) {
 
+    @JsonIgnore
     @AssertTrue(message = "Payload fields do not match the informed event type")
     public boolean isValidForType() {
         return switch (type) {

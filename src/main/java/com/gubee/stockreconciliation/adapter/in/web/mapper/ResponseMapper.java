@@ -22,8 +22,8 @@ public class ResponseMapper {
                 stockMovement.type(),
                 stockMovement.quantityChange(),
                 stockMovement.balanceAfter(),
-                stockMovement.externalOrderId(),
-                stockMovement.marketplace(),
+                nullIfBlank(stockMovement.externalOrderId()),
+                nullIfBlank(stockMovement.marketplace()),
                 stockMovement.occurredAt(),
                 stockMovement.createdAt()
         );
@@ -38,5 +38,8 @@ public class ResponseMapper {
                 pendingEvent.payload(),
                 pendingEvent.createdAt()
         );
+    }
+    private String nullIfBlank(String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 }

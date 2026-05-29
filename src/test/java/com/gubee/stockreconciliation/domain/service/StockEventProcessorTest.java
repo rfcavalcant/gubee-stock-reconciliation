@@ -94,6 +94,21 @@ class StockEventProcessorTest {
         verify(stockBalanceRepository, never()).save(any());
     }
 
+    @Test
+    void shouldRejectCancellationWhenStockWasAlreadyRestored() {
+        StockEvent event = orderCancelled("evt-4", "order-4", 2);
+        when(processedEventRepository.saveIfAbsent(any())).thenReturn(true);
+        when(stockMovementRepository.existsByBusinessKey(any(), any(), any(), any())).thenReturn(false);
+        when(stockMovementRepository.existsAnyRestorationForOrder("acc", "order-4", "sku-1")).thenReturn(true);
+
+        ProcessEventResult result = processor.processOnce(event);
+
+        assertThat(result.status()).isEqualTo(ProcessingStatus.INCONSISTENT);
+        verify(pendingEventRepository).save(any(PendingEvent.class));
+        verify(stockBalanceRepository, never()).save(any());
+        verify(stockMovementRepository, never()).save(any());
+    }
+
     private StockEvent orderCreated(String eventId, String externalOrderId, int quantity) {
         return new StockEvent(
                 eventId,

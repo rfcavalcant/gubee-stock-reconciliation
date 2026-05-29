@@ -30,13 +30,23 @@ public class JacksonEventPayloadParser implements EventPayloadParser {
                     node.path("available").isMissingNode() || node.path("available").isNull() ? null : node.path("available").asInt(),
                     node.path("quantity").isMissingNode() || node.path("quantity").isNull() ? null : node.path("quantity").asInt(),
                     node.path("quantitySent").isMissingNode() || node.path("quantitySent").isNull() ? null : node.path("quantitySent").asInt(),
-                    node.path("externalOrderId").isMissingNode() || node.path("externalOrderId").isNull() ? null : node.path("externalOrderId").asText(),
-                    node.path("marketplace").isMissingNode() || node.path("marketplace").isNull() ? null : node.path("marketplace").asText(),
+                    textOrNull(node, "externalOrderId"),
+                    textOrNull(node, "marketplace"),
                     OffsetDateTime.parse(node.path("occurredAt").asText()),
                     payload
             );
         } catch (java.io.IOException exception) {
             throw new UncheckedIOException("Unable to parse stored event payload", exception);
         }
+    }
+
+    private String textOrNull(JsonNode node, String fieldName) {
+        JsonNode field = node.path(fieldName);
+        if (field.isMissingNode() || field.isNull()) {
+            return null;
+        }
+
+        String value = field.asText();
+        return value == null || value.isBlank() ? null : value;
     }
 }

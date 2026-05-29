@@ -3,7 +3,6 @@ package com.gubee.stockreconciliation.domain.service;
 import com.gubee.stockreconciliation.domain.model.StockBalance;
 import com.gubee.stockreconciliation.domain.port.in.QueryStockUseCase;
 import com.gubee.stockreconciliation.domain.port.out.StockBalanceRepository;
-import java.time.OffsetDateTime;
 
 public class StockQueryService implements QueryStockUseCase {
 

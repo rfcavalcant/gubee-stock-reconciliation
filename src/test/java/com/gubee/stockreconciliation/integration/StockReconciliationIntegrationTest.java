@@ -143,6 +143,17 @@ class StockReconciliationIntegrationTest extends AbstractPostgresIntegrationTest
         assertThat(stock("acc-1", "sku-1").available()).isEqualTo(10);
     }
 
+    @Test
+    void shouldRejectCancellationAsInconsistentWhenMarketplaceAlreadyRestoredWithoutOrderCreation() {
+        process(stockAdjusted("evt-1", 5));
+        process(marketplaceRestored("evt-2", "order-1", 2));
+
+        ProcessEventResult cancellationResult = process(orderCancelled("evt-3", "order-1", 2));
+
+        assertThat(cancellationResult.status()).isEqualTo(ProcessingStatus.INCONSISTENT);
+        assertThat(stock("acc-1", "sku-1").available()).isEqualTo(7);
+    }
+
     private Callable<ProcessEventResult> task(StockEvent event) {
         return () -> processEventUseCase.process(event);
     }
