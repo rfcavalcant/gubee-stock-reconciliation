@@ -1,0 +1,148 @@
+.top-row {
+  margin-bottom: 20px;
+}
+
+.section-kicker {
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.74rem;
+  color: var(--color-accent);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--color-title);
+}
+
+.section-text {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--color-text-soft);
+  line-height: 1.65;
+}
+
+.card {
+  padding: 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(29, 42, 54, 0.08);
+}
+
+.filter-card {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field span {
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(29, 42, 54, 0.12);
+  background: #fffdf8;
+}
+
+.field input:focus {
+  outline: 2px solid rgba(141, 92, 35, 0.16);
+  border-color: rgba(141, 92, 35, 0.42);
+}
+
+.field-error {
+  color: var(--color-danger-text);
+}
+
+.primary-button {
+  justify-self: start;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 18px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #1d2a36, #405665);
+  color: #fff8ef;
+}
+
+.primary-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.state-card strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.state-empty {
+  background: linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(239, 244, 245, 0.9));
+}
+
+.state-error {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 880px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(29, 42, 54, 0.08);
+}
+
+th {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-soft);
+}
+
+.variation-positive {
+  color: var(--color-success-text);
+  font-weight: 700;
+}
+
+.variation-negative {
+  color: var(--color-danger-text);
+  font-weight: 700;
+}
+
+.variation-neutral {
+  color: var(--color-muted-text);
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .primary-button {
+    width: 100%;
+  }
+}

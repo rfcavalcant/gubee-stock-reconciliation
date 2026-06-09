@@ -1,0 +1,56 @@
+<section class="top-row">
+  <div>
+    <p class="section-kicker">GET /stocks/&#123;accountId&#125;/&#123;sku&#125;</p>
+    <h2>Consultar saldo atual</h2>
+    <p class="section-text">
+      Veja o saldo reconciliado mais recente com destaque visual e timestamp da ultima atualizacao.
+    </p>
+  </div>
+</section>
+
+<div class="balance-layout">
+  <form class="card lookup-card" [formGroup]="form" (ngSubmit)="lookup()">
+    <div class="field-grid">
+      <label class="field">
+        <span>accountId</span>
+        <input type="text" formControlName="accountId" placeholder="acc-1" />
+        @if (controlHasError('accountId')) {
+          <small class="field-error">Informe o accountId.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>sku</span>
+        <input type="text" formControlName="sku" placeholder="SKU-123" />
+        @if (controlHasError('sku')) {
+          <small class="field-error">Informe o SKU.</small>
+        }
+      </label>
+    </div>
+
+    <button class="primary-button" type="submit" [disabled]="isLoading">
+      {{ isLoading ? 'Consultando...' : 'Consultar saldo' }}
+    </button>
+  </form>
+
+  @if (errorMessage) {
+    <section class="card balance-card balance-error">
+      <p class="section-kicker">Erro</p>
+      <strong>Nao foi possivel consultar o saldo.</strong>
+      <p>{{ errorMessage }}</p>
+    </section>
+  } @else if (balance) {
+    <section class="card balance-card" [ngClass]="balanceTone()">
+      <p class="section-kicker">Saldo reconciliado</p>
+      <div class="balance-value">{{ balance.available }}</div>
+      <p class="balance-meta">{{ balance.accountId }} / {{ balance.sku }}</p>
+      <p class="balance-meta">Atualizado em {{ balance.updatedAt | date: 'dd/MM/yyyy HH:mm:ss' }}</p>
+    </section>
+  } @else {
+    <section class="card balance-card balance-empty">
+      <p class="section-kicker">Pronto para consulta</p>
+      <strong>Informe accountId e sku para buscar o saldo.</strong>
+      <p>Use os mesmos valores do envio de eventos para mostrar o efeito da reconciliacao.</p>
+    </section>
+  }
+</div>

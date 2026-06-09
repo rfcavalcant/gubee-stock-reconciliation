@@ -1,0 +1,137 @@
+.top-row {
+  margin-bottom: 20px;
+}
+
+.section-kicker {
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.74rem;
+  color: var(--color-accent);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--color-title);
+}
+
+.section-text {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--color-text-soft);
+  line-height: 1.65;
+}
+
+.balance-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.card {
+  padding: 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(29, 42, 54, 0.08);
+}
+
+.lookup-card {
+  display: grid;
+  gap: 18px;
+  align-self: start;
+}
+
+.field-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field span {
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(29, 42, 54, 0.12);
+  background: #fffdf8;
+}
+
+.field input:focus {
+  outline: 2px solid rgba(141, 92, 35, 0.16);
+  border-color: rgba(141, 92, 35, 0.42);
+}
+
+.field-error {
+  color: var(--color-danger-text);
+}
+
+.primary-button {
+  justify-self: start;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 18px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #1d2a36, #405665);
+  color: #fff8ef;
+}
+
+.primary-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.balance-card {
+  min-height: 280px;
+  display: grid;
+  align-content: center;
+}
+
+.balance-value {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 7rem);
+  line-height: 0.95;
+  margin: 12px 0 18px;
+}
+
+.balance-meta {
+  margin: 4px 0 0;
+  color: inherit;
+}
+
+.balance-positive {
+  background: linear-gradient(135deg, var(--color-success-bg), rgba(255, 255, 255, 0.92));
+  color: var(--color-success-text);
+}
+
+.balance-neutral {
+  background: linear-gradient(135deg, var(--color-muted-bg), rgba(255, 255, 255, 0.92));
+  color: var(--color-muted-text);
+}
+
+.balance-error {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.balance-empty {
+  background: linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(239, 244, 245, 0.9));
+}
+
+@media (max-width: 900px) {
+  .balance-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .primary-button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,60 @@
+<section class="top-row">
+  <div>
+    <p class="section-kicker">GET /inconsistencies</p>
+    <h2>Inconsistencias e pendencias</h2>
+    <p class="section-text">
+      Consulte os eventos que exigem atencao operacional ou chegaram fora de ordem.
+    </p>
+  </div>
+
+  <button class="primary-button" type="button" (click)="refresh()" [disabled]="isLoading">
+    {{ isLoading ? 'Atualizando...' : 'Atualizar lista' }}
+  </button>
+</section>
+
+@if (errorMessage) {
+  <section class="card state-card state-error">
+    <p class="section-kicker">Erro</p>
+    <strong>Falha ao consultar inconsistencias.</strong>
+    <p>{{ errorMessage }}</p>
+  </section>
+} @else if (!hasLoaded) {
+  <section class="card state-card state-empty">
+    <p class="section-kicker">Painel pronto</p>
+    <strong>Atualize a lista para buscar pendencias e inconsistencias do backend.</strong>
+    <p>Essa aba funciona bem depois de demonstrar PENDING e INCONSISTENT no envio de eventos.</p>
+  </section>
+} @else if (inconsistencies.length === 0) {
+  <section class="card state-card state-empty">
+    <p class="section-kicker">Sem registros</p>
+    <strong>Nenhuma inconsistencia encontrada no momento.</strong>
+    <p>Se quiser povoar a tela, gere um cancelamento fora de ordem ou um pedido que zere abaixo de zero.</p>
+  </section>
+} @else {
+  <section class="card table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>eventId</th>
+            <th>Motivo</th>
+            <th>Status</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of inconsistencies; track item.id) {
+            <tr>
+              <td class="mono">{{ item.eventId }}</td>
+              <td>{{ item.reason }}</td>
+              <td>
+                <span class="status-pill" [ngClass]="statusClass(item.status)">{{ item.status }}</span>
+              </td>
+              <td>{{ item.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

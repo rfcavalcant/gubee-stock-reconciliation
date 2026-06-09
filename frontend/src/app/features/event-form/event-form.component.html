@@ -1,0 +1,149 @@
+<section class="section-grid">
+  <div class="section-intro">
+    <p class="section-kicker">POST /events</p>
+    <h2>Enviar evento de estoque</h2>
+    <p>
+      Escolha o tipo de evento e preencha somente os campos relevantes para simular os
+      cenarios principais da reconciliacao.
+    </p>
+  </div>
+
+  <div class="card info-card">
+    <p class="info-label">Tipo selecionado</p>
+    <strong>{{ eventTypeLabels[selectedType] }}</strong>
+    <p>{{ exampleByType[selectedType] }}</p>
+  </div>
+</section>
+
+<div class="layout-grid">
+  <form class="card form-card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field-grid">
+      <label class="field field-span-2">
+        <span>eventId</span>
+        <div class="compound-input">
+          <input type="text" formControlName="eventId" placeholder="UUID do evento" />
+          <button type="button" class="secondary-button compact-button" (click)="regenerateEventId()">
+            Novo UUID
+          </button>
+        </div>
+        @if (controlHasError('eventId')) {
+          <small class="field-error">Informe um eventId.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>type</span>
+        <select formControlName="type">
+          @for (type of eventTypes; track type) {
+            <option [value]="type">{{ eventTypeLabels[type] }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>occurredAt</span>
+        <input type="text" formControlName="occurredAt" placeholder="2026-05-29T10:00:00Z" />
+        @if (controlHasError('occurredAt')) {
+          <small class="field-error">Use uma data ISO 8601 valida.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>accountId</span>
+        <input type="text" formControlName="accountId" placeholder="acc-1" />
+        @if (controlHasError('accountId')) {
+          <small class="field-error">Informe o accountId.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>sku</span>
+        <input type="text" formControlName="sku" placeholder="SKU-123" />
+        @if (controlHasError('sku')) {
+          <small class="field-error">Informe o SKU.</small>
+        }
+      </label>
+
+      @if (showAvailableField()) {
+        <label class="field">
+          <span>available</span>
+          <input type="number" formControlName="available" min="0" />
+          @if (controlHasError('available')) {
+            <small class="field-error">Informe um saldo absoluto maior ou igual a zero.</small>
+          }
+        </label>
+      }
+
+      @if (showQuantityField()) {
+        <label class="field">
+          <span>quantity</span>
+          <input type="number" formControlName="quantity" min="1" />
+          @if (controlHasError('quantity')) {
+            <small class="field-error">Informe uma quantidade maior que zero.</small>
+          }
+        </label>
+      }
+
+      @if (showQuantitySentField()) {
+        <label class="field">
+          <span>quantitySent</span>
+          <input type="number" formControlName="quantitySent" min="0" />
+          @if (controlHasError('quantitySent')) {
+            <small class="field-error">Informe a quantidade sincronizada.</small>
+          }
+        </label>
+      }
+
+      @if (showExternalOrderField()) {
+        <label class="field">
+          <span>externalOrderId</span>
+          <input type="text" formControlName="externalOrderId" placeholder="order-100" />
+          @if (controlHasError('externalOrderId')) {
+            <small class="field-error">Informe o pedido externo.</small>
+          }
+        </label>
+      }
+
+      @if (showMarketplaceField()) {
+        <label class="field">
+          <span>marketplace</span>
+          <input type="text" formControlName="marketplace" placeholder="mercado-livre" />
+        </label>
+      }
+    </div>
+
+    <div class="actions">
+      <button class="primary-button" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Enviando...' : 'Enviar evento' }}
+      </button>
+      <span class="hint-text">Use o mesmo eventId para demonstrar idempotencia.</span>
+    </div>
+  </form>
+
+  <div class="stack">
+    @if (submitError) {
+      <section class="card feedback-card error-card">
+        <p class="feedback-label">Erro de integracao</p>
+        <strong>Falha ao enviar o evento.</strong>
+        <p>{{ submitError }}</p>
+      </section>
+    }
+
+    @if (response) {
+      <section class="card feedback-card" [ngClass]="statusClass(response.status)">
+        <p class="feedback-label">Resposta do backend</p>
+        <strong>{{ response.status }}</strong>
+        <p>{{ response.message }}</p>
+      </section>
+    } @else {
+      <section class="card feedback-card empty-card">
+        <p class="feedback-label">Pronto para demonstracao</p>
+        <strong>Envie um evento para ver o status destacado.</strong>
+        <p>
+          Os estados PROCESSED, IGNORED, PENDING e INCONSISTENT aparecem com cores distintas
+          para leitura imediata na entrevista.
+        </p>
+      </section>
+    }
+  </div>
+</div>

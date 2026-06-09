@@ -1,0 +1,87 @@
+<section class="top-row">
+  <div>
+    <p class="section-kicker">GET /stocks/&#123;accountId&#125;/&#123;sku&#125;/history</p>
+    <h2>Historico de movimentos</h2>
+    <p class="section-text">
+      Mostra os movimentos auditaveis gerados pelo processador de eventos, com variacao e saldo
+      apos cada operacao.
+    </p>
+  </div>
+</section>
+
+<form class="card filter-card" [formGroup]="form" (ngSubmit)="lookup()">
+  <div class="field-grid">
+    <label class="field">
+      <span>accountId</span>
+      <input type="text" formControlName="accountId" placeholder="acc-1" />
+      @if (controlHasError('accountId')) {
+        <small class="field-error">Informe o accountId.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>sku</span>
+      <input type="text" formControlName="sku" placeholder="SKU-123" />
+      @if (controlHasError('sku')) {
+        <small class="field-error">Informe o SKU.</small>
+      }
+    </label>
+  </div>
+
+  <button class="primary-button" type="submit" [disabled]="isLoading">
+    {{ isLoading ? 'Carregando...' : 'Consultar historico' }}
+  </button>
+</form>
+
+@if (errorMessage) {
+  <section class="card state-card state-error">
+    <p class="section-kicker">Erro</p>
+    <strong>Falha ao buscar historico.</strong>
+    <p>{{ errorMessage }}</p>
+  </section>
+} @else if (!hasSearched) {
+  <section class="card state-card state-empty">
+    <p class="section-kicker">Pronto para consulta</p>
+    <strong>Busque um SKU para ver o trilho de auditoria.</strong>
+    <p>O resultado lista tipo, variacao, saldo, pedido, marketplace e datas.</p>
+  </section>
+} @else if (movements.length === 0) {
+  <section class="card state-card state-empty">
+    <p class="section-kicker">Sem movimentos</p>
+    <strong>Nenhum movimento encontrado para este accountId e SKU.</strong>
+    <p>Envie eventos na aba anterior e consulte novamente.</p>
+  </section>
+} @else {
+  <section class="card table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>Variacao</th>
+            <th>Saldo apos</th>
+            <th>Pedido</th>
+            <th>Marketplace</th>
+            <th>Ocorreu em</th>
+            <th>Registrado em</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (movement of movements; track movement.id) {
+            <tr>
+              <td>{{ movement.type }}</td>
+              <td [ngClass]="variationClass(movement.quantityChange)">
+                {{ formatChange(movement.quantityChange) }}
+              </td>
+              <td>{{ movement.balanceAfter }}</td>
+              <td>{{ movement.externalOrderId || '-' }}</td>
+              <td>{{ movement.marketplace || '-' }}</td>
+              <td>{{ movement.occurredAt | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+              <td>{{ movement.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

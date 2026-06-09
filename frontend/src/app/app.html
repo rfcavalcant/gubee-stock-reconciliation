@@ -1,0 +1,39 @@
+<div class="app-shell">
+  <div class="background-orb background-orb-left"></div>
+  <div class="background-orb background-orb-right"></div>
+
+  <header class="hero-card">
+    <div class="hero-copy">
+      <p class="eyebrow">Live Demo Console</p>
+      <h1>Gubee Stock Reconciliation</h1>
+      <p class="hero-text">
+        Front-end Angular para demonstrar reconciliacao de estoque orientada a eventos com
+        foco em clareza, previsibilidade e leitura rapida durante a apresentacao.
+      </p>
+    </div>
+
+    <div class="hero-status">
+      <div class="status-chip">Angular 21</div>
+      <div class="status-chip">Standalone Components</div>
+      <div class="status-chip">Backend em http://localhost:8080</div>
+    </div>
+  </header>
+
+  <nav class="tab-nav" aria-label="Navegacao principal">
+    @for (item of navItems; track item.route) {
+      <a
+        class="tab-link"
+        [routerLink]="item.route"
+        routerLinkActive="tab-link-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="tab-label">{{ item.label }}</span>
+        <span class="tab-description">{{ item.description }}</span>
+      </a>
+    }
+  </nav>
+
+  <main class="content-panel">
+    <router-outlet></router-outlet>
+  </main>
+</div>

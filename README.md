@@ -1,21 +1,21 @@
 # gubee-stock-reconciliation
 
-Serviço backend em Java 21 + Spring Boot 3 para reconciliação de estoque por `accountId + sku`, com histórico auditável de movimentos, idempotência por `eventId`, detecção de duplicidade lógica e tratamento de eventos fora de ordem.
+Backend Spring Boot e front-end Angular para demonstracao visual de reconciliacao de estoque orientada a eventos.
 
-## Tecnologias
+## Estrutura
+
+- Backend Spring Boot: raiz do repositorio
+- Front-end Angular: [frontend](/C:/Users/rafa_/IdeaProjects/pantheon/gubee-stock-reconciliation/frontend)
+- Classe CORS para a API: [WebCorsConfig.java](/C:/Users/rafa_/IdeaProjects/pantheon/gubee-stock-reconciliation/src/main/java/com/gubee/stockreconciliation/config/WebCorsConfig.java)
+
+## Pre-requisitos
 
 - Java 21
-- Spring Boot 3.5
-- Spring Web
-- Spring Data JPA
-- PostgreSQL
-- Flyway
-- springdoc-openapi / Swagger
-- JUnit 5 + Mockito
-- Testcontainers
-- Docker Compose
+- Node.js 22+
+- npm 10+
+- Docker ativo para o PostgreSQL local
 
-## Como rodar
+## Como rodar o backend
 
 1. Suba o PostgreSQL:
 
@@ -23,7 +23,7 @@ Serviço backend em Java 21 + Spring Boot 3 para reconciliação de estoque por 
 docker compose up -d postgres
 ```
 
-2. Exporte as variáveis de ambiente se quiser sobrescrever os defaults:
+2. Se quiser sobrescrever os defaults:
 
 ```bash
 DB_URL=jdbc:postgresql://localhost:5432/gubee_stock
@@ -31,138 +31,126 @@ DB_USERNAME=gubee
 DB_PASSWORD=gubee
 ```
 
-3. Inicie a aplicação:
+3. Inicie a aplicacao:
 
 ```bash
 mvn spring-boot:run
 ```
 
-4. Acesse a documentação:
+4. Confira a API:
 
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - OpenAPI JSON: `http://localhost:8080/api-docs`
 
-## Endpoints
+## CORS para o Angular
+
+O arquivo [WebCorsConfig.java](/C:/Users/rafa_/IdeaProjects/pantheon/gubee-stock-reconciliation/src/main/java/com/gubee/stockreconciliation/config/WebCorsConfig.java) ja foi adicionado no pacote `com.gubee.stockreconciliation.config`.
+
+Se voce quiser copiar manualmente para outro projeto Spring, coloque a classe em:
+
+`src/main/java/com/gubee/stockreconciliation/config/WebCorsConfig.java`
+
+Ela libera `http://localhost:4200` para:
 
 - `POST /events`
-- `GET /stocks/{accountId}/{sku}`
-- `GET /stocks/{accountId}/{sku}/history`
+- `GET /stocks/**`
 - `GET /inconsistencies`
 
-## Exemplos de requisição
+## Como rodar o front-end
 
-### STOCK_ADJUSTED
-
-```bash
-curl -X POST http://localhost:8080/events \
-  -H "Content-Type: application/json" \
-  -d '{
-    "eventId": "evt-adjust-1",
-    "type": "STOCK_ADJUSTED",
-    "accountId": "acc-1",
-    "sku": "SKU-123",
-    "available": 10,
-    "occurredAt": "2026-05-29T10:00:00Z"
-  }'
-```
-
-### ORDER_CREATED
+1. Entre na pasta do app Angular:
 
 ```bash
-curl -X POST http://localhost:8080/events \
-  -H "Content-Type: application/json" \
-  -d '{
-    "eventId": "evt-order-created-1",
-    "type": "ORDER_CREATED",
-    "accountId": "acc-1",
-    "sku": "SKU-123",
-    "quantity": 2,
-    "externalOrderId": "order-100",
-    "occurredAt": "2026-05-29T10:01:00Z"
-  }'
+cd frontend
 ```
 
-### ORDER_CANCELLED
+2. Instale as dependencias:
 
 ```bash
-curl -X POST http://localhost:8080/events \
-  -H "Content-Type: application/json" \
-  -d '{
-    "eventId": "evt-order-cancelled-1",
-    "type": "ORDER_CANCELLED",
-    "accountId": "acc-1",
-    "sku": "SKU-123",
-    "quantity": 2,
-    "externalOrderId": "order-100",
-    "occurredAt": "2026-05-29T10:02:00Z"
-  }'
+npm install
 ```
 
-### STOCK_SYNC_SENT
+3. Rode em modo dev:
 
 ```bash
-curl -X POST http://localhost:8080/events \
-  -H "Content-Type: application/json" \
-  -d '{
-    "eventId": "evt-sync-1",
-    "type": "STOCK_SYNC_SENT",
-    "accountId": "acc-1",
-    "sku": "SKU-123",
-    "quantitySent": 8,
-    "marketplace": "mercado-livre",
-    "occurredAt": "2026-05-29T10:03:00Z"
-  }'
+ng serve
 ```
 
-### MARKETPLACE_STOCK_RESTORED
+4. Abra:
 
-```bash
-curl -X POST http://localhost:8080/events \
-  -H "Content-Type: application/json" \
-  -d '{
-    "eventId": "evt-restored-1",
-    "type": "MARKETPLACE_STOCK_RESTORED",
-    "accountId": "acc-1",
-    "sku": "SKU-123",
-    "quantity": 2,
-    "externalOrderId": "order-100",
-    "marketplace": "mercado-livre",
-    "occurredAt": "2026-05-29T10:04:00Z"
-  }'
-```
+`http://localhost:4200`
 
-### Consultar saldo atual
+## O que foi implementado no front-end
 
-```bash
-curl http://localhost:8080/stocks/acc-1/SKU-123
-```
+- Angular 21 com standalone components
+- Navegacao por rotas em 4 secoes
+- `StockService` centralizando as 4 chamadas HTTP
+- Tipagem forte com interfaces para request e response
+- Formulario dinamico de eventos com `eventId` sugerido por UUID e loading nos botoes
+- Tratamento visual para `PROCESSED`, `IGNORED`, `PENDING` e `INCONSISTENT`
+- Consulta de saldo com destaque numerico
+- Tabela de historico com variacoes positivas e negativas
+- Painel de inconsistencias com status destacados
 
-### Consultar histórico
+## Roteiro sugerido para a demo
 
-```bash
-curl http://localhost:8080/stocks/acc-1/SKU-123/history
-```
+Use `accountId = acc-1` e `sku = SKU-123` em toda a demonstracao.
 
-### Consultar inconsistências
+1. Aba "Enviar Evento": envie `STOCK_ADJUSTED` com `available = 10` e `occurredAt = 2026-06-09T14:00:00Z`.
+   Resultado esperado: `PROCESSED`
 
-```bash
-curl http://localhost:8080/inconsistencies
-```
+2. Ainda em "Enviar Evento": troque para `ORDER_CREATED`, use `quantity = 2`, `externalOrderId = order-100` e `occurredAt = 2026-06-09T14:01:00Z`.
+   Resultado esperado: `PROCESSED`
 
-## Como rodar os testes
+3. Aba "Consultar Saldo": consulte `acc-1 / SKU-123`.
+   Resultado esperado: saldo `8`
 
-### Todos os testes
+4. Aba "Historico": consulte o mesmo SKU.
+   Resultado esperado: ajuste inicial com variacao positiva e criacao do pedido com variacao negativa
+
+5. Volte em "Enviar Evento" e reenvie exatamente o mesmo `eventId` do passo 2.
+   Resultado esperado: `IGNORED`
+
+6. Envie `ORDER_CANCELLED` para `externalOrderId = order-999`, `quantity = 1` e `occurredAt = 2026-06-09T14:02:00Z`.
+   Resultado esperado: `PENDING`
+
+7. Aba "Inconsistencias": clique em atualizar.
+   Resultado esperado: o cancelamento fora de ordem aparece como `PENDING`
+
+8. Envie um novo `ORDER_CREATED` com `externalOrderId = order-oversell`, `quantity = 20` e `occurredAt = 2026-06-09T14:03:00Z`.
+   Resultado esperado: `INCONSISTENT`
+
+9. Atualize "Inconsistencias" novamente.
+   Resultado esperado: a lista mostra a pendencia do passo 6 e a inconsistencia por saldo insuficiente do passo 8
+
+10. Opcional: envie `STOCK_SYNC_SENT` com `quantitySent = 8` e `marketplace = mercado-livre`.
+    Resultado esperado: `PROCESSED`, sem alterar o saldo interno
+
+## Troubleshooting rapido
+
+- Erro de CORS:
+  Confirme que a classe `WebCorsConfig` esta no backend e reinicie a API depois da mudanca.
+
+- A API nao responde:
+  Verifique se o backend esta ativo em `http://localhost:8080` e se o PostgreSQL do `docker compose` subiu corretamente.
+
+- Porta 4200 ocupada:
+  Rode `ng serve --port 4300` e atualize a origem liberada no `WebCorsConfig.java`.
+
+- Porta 8080 ocupada:
+  Suba o backend em outra porta e atualize `apiBaseUrl` em [stock.service.ts](/C:/Users/rafa_/IdeaProjects/pantheon/gubee-stock-reconciliation/frontend/src/app/core/stock.service.ts).
+
+## Validacao
+
+Backend:
 
 ```bash
 mvn test
 ```
 
-### Observação sobre Testcontainers
+Front-end:
 
-Os testes de integração usam PostgreSQL real via Testcontainers e exigem Docker ativo.
-
-## Limitações conhecidas
-
-- `PendingEvent` foi reutilizado para armazenar pendências e inconsistências operacionais, para manter a modelagem pedida sem introduzir outra tabela de auditoria de problemas.
-- A resolução automática de pendência cobre o caso obrigatório `ORDER_CANCELLED` antes de `ORDER_CREATED`; outros fluxos fora de ordem poderiam ganhar uma estratégia mais genérica.
-- Não há autenticação, métricas customizadas nem tracing distribuído porque o foco ficou em consistência do domínio.
+```bash
+cd frontend
+npm run build
+```

@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  --font-display: 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --color-page-top: #f5efe4;
+  --color-page-bottom: #dbe5e6;
+  --color-surface: #fffdf8;
+  --color-title: #17222d;
+  --color-text: #21313c;
+  --color-text-soft: #536572;
+  --color-accent: #8d5c23;
+  --color-border-strong: rgba(141, 92, 35, 0.18);
+  --color-success-bg: #e3f5e8;
+  --color-success-text: #14653a;
+  --color-muted-bg: #edf0f2;
+  --color-muted-text: #53616d;
+  --color-warning-bg: #fff3d4;
+  --color-warning-text: #8a6213;
+  --color-danger-bg: #fce3e0;
+  --color-danger-text: #8d2f21;
+  --shadow-panel: 0 28px 64px rgba(27, 39, 49, 0.11);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background:
+    radial-gradient(circle at top left, rgba(218, 167, 84, 0.18), transparent 28%),
+    linear-gradient(180deg, var(--color-page-top), var(--color-page-bottom));
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
